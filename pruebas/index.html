@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-lfevj2qY6/RE0W5Av+uDoUqoXqIKvqhKeI2NSr2nhHI=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-h6x8XsywUDb+wOmqdC/AClXblxfVX1TPRPpEHjzUMfg=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -1511,7 +1511,7 @@ function coDeterminize0(G, p) {
   return null;
 }
 function coRolloutValue(d, t) { return (d.pts[t] + d.cantes[t]) - (d.pts[1 - t] + d.cantes[1 - t]); }
-const CO_EXP = { behindLead: 40, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: true, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0 };
+const CO_EXP = { behindLead: 40, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: true, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 6 };
 // Muy difícil. El metajuego cambia según el momento:
 // · mano normal, con montón: se guardan los triunfos para el arrastre y nunca se sale de triunfo;
 // · arrastre: se puede salir de triunfo para quitar los de los rivales;
@@ -1869,7 +1869,14 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
     const rest = G.hands[p].filter(x => x.s === c.s && x.id !== c.id);
     return rest.length === 1 && (rest[0].r === 0 || rest[0].r === 2) ? -CO_EXP.secoW : 0;
   };
-  let best = null, bv = -1e9; for (const c of legal) { const v = tot[c.id] / n - pen(c) + dsc(c) + mk(c) + seco(c) + Math.random() * 1e-3; if (v > bv) { bv = v; best = c.id; } }
+  // (1 dic) cubrir barato: con montón, ganar a un rival con una carta de 0-3 puntos que no es triunfo (p. ej. la sota sobre un 7) da la salida y el primer robo;
+  // las simulaciones lo dejan casi empatado con tirar un descarte, pero con las cartas reales y repartos imaginados sale mejor (mano del 1 dic: +14 ± 17)
+  const cov = c => {
+    if (!CO_EXP.cover || arr || lead || !G.stock.length || c.s === G.trump || CPTS[c.r] > 3) return 0;
+    const w = coTrickWinner(G, G.trick);
+    return team(w.p) !== t && coBeats(c, w.c, G.trump) ? CO_EXP.cover : 0;
+  };
+  let best = null, bv = -1e9; for (const c of legal) { const v = tot[c.id] / n - pen(c) + dsc(c) + mk(c) + seco(c) + cov(c) + Math.random() * 1e-3; if (v > bv) { bv = v; best = c.id; } }
   return best;
 }
 // En la mano de vueltas: carta que gana la baza seguro y con la que se llega a 101
@@ -1990,7 +1997,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-01-1';
+const APP_VER = 'cau-2026-12-01-2';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.10';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
