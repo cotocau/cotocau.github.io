@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-D9NVCYhbFyXLtqDSZwBTrpXfxtUgynG44QJ1ORVepPA=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-lfevj2qY6/RE0W5Av+uDoUqoXqIKvqhKeI2NSr2nhHI=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -1749,7 +1749,9 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
   if (!arr && G.trick.length < 3 && CO_EXP.safe3) {
     const aceSeen = s => G.played.includes(s * 10) || G.hands[p].some(c => c.s === s && c.r === 0) || G.trick.some(x => x.c.s === s && x.c.r === 0);
     const risky = c => c.r === 2 && c.s !== G.trump && !aceSeen(c.s);
-    const f = legal.filter(c => !risky(c)); if (f.length && f.length < legal.length) legal = f;
+    // (1 dic) salvo que la baza ya sea de mi pareja con una carta que nadie puede superar (p. ej. el as de triunfo): ahí el 3 se carga sin riesgo
+    const wn = G.trick.length ? coTrickWinner(G, G.trick) : null, sure = wn && team(wn.p) === t && coIsMaster(G, wn.c, coUnseen(G, p));
+    if (!sure) { const f = legal.filter(c => !risky(c)); if (f.length && f.length < legal.length) legal = f; }
     if (legal.length === 1) return legal[0].id;
   }
   // en el arrastre, saliendo: no salir con el 3 de triunfo si el as de triunfo no ha salido ni lo tengo yo (se lo come quien lo tenga)
@@ -1988,7 +1990,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-11-27-17';
+const APP_VER = 'cau-2026-12-01-1';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.10';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
