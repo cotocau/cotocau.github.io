@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-eEgA8z7KdwmCs+lHx2IoiCsU/lIH5dvubpaU0jNDMjQ=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-btDg2zuwusADlAOE9iYmNB8oA+45OHij8KnOINrrnZA=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07170e">
 <meta name="description" content="CotoCau: el Coto y el Cau, los juegos de cartas de las filaes de Alcoy. Juega con tu compañera contra dos rivales.">
@@ -312,6 +312,10 @@ button{font:inherit;color:inherit}
 .sub.bot{opacity:.75}.sub.off{color:#ff8c8c}
 .netwarn{border:1px solid rgba(226,96,96,.6);background:rgba(226,96,96,.12);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.4}
 .netin{width:100%;font:600 16px var(--f-body);color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+/* consejo del bot (27 nov, solo pruebas): la carta que jugaría el bot lleva un borde azul y un robot */
+.hc.botpick{position:relative}
+.hc.botpick .card{box-shadow:0 0 0 3px #6fd0ff,0 8px 18px rgba(0,0,0,.5);transform:translateY(-8px)}
+.hc.botpick::after{content:"🤖";position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:15px;line-height:1;pointer-events:none}
 .hc.tutpick .card{box-shadow:0 0 0 3px var(--gold),0 8px 18px rgba(0,0,0,.5);transform:translateY(-8px)}
 .tut .tcards{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:6px 0}
 .tut .tc{display:flex;flex-direction:column;align-items:center;gap:4px;--cw:44px}
@@ -334,7 +338,12 @@ button{font:inherit;color:inherit}
 .opt .desc{font-size:13px;color:var(--ink-soft)}
 .opt .desc.tip{display:none}.opt.showinfo .desc.tip{display:block}
 .opt .info{border:0;background:none;color:var(--gold);font-size:16px;line-height:1;padding:0 4px;margin-left:2px;cursor:pointer;vertical-align:-1px}
+.setsub{font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:4px 0 -6px}
+.lnk{align-self:flex-start;border:0;background:none;color:var(--gold);font:700 13px var(--f-body);text-decoration:underline;padding:2px 0;cursor:pointer}
 .settabs{grid-template-columns:repeat(4,1fr)}.settabs button{font-size:13px;padding:8px 2px;white-space:nowrap}
+.tabs.settabs{gap:0;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0;background:none}
+.tabs.settabs button{border-radius:10px 10px 0 0;padding:10px 2px 9px;margin-bottom:-1px;border-bottom:3px solid transparent;background:none;color:var(--ink-soft)}
+.tabs.settabs button[aria-pressed="true"]{background:rgba(227,178,79,.14);color:var(--gold);border-bottom-color:var(--gold)}
 .setbody{display:flex;flex-direction:column;gap:16px;min-height:min(430px,calc(var(--vh,1vh)*62))}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(0,0,0,.2)}
 .seg.two{grid-template-columns:repeat(2,1fr)}
@@ -518,7 +527,7 @@ function newHand(S) {
   S.round = 0; S.bet = null; S.summary = null; S.duels = []; S.duelNotes = []; S.endMid = false; S.bubbles = ['','','',''];
   S.turn = (S.dealer + 1) % 4;
   S.prevRec = S.rec || null;
-  S.rec = { game: 'cau', handNo: S.handNo, dealer: S.dealer, score: S.score.slice(), levels: [SETTINGS.partner, SETTINGS.rivals], socarrat: !!SETTINGS.socarrat, deals: [], lines: [],
+  S.rec = { game: 'cau', handNo: S.handNo, dealer: S.dealer, score: S.score.slice(), levels: [SETTINGS.partner, SETTINGS.rivals], socarrat: socarratOn(), deals: [], lines: [],
     online: typeof NET !== 'undefined' && NET && NET.role === 'host' ? [0, 1, 2, 3].map(p => p === 0 ? { h: NET.name } : NET.seats[p].kind === 'human' ? { h: NET.seats[p].name } : { bot: levelOf(p) }) : null };
   say(S, L(`Mano ${S.handNo}. Reparte ${NAMES[S.dealer]}.`, `Mà ${S.handNo}. Dona ${NAMES[S.dealer]}.`), 'hand');
   // Reparto real: una al centro, una a cada jugador, otra al centro… (4 al centro y 3 a cada uno)
@@ -544,7 +553,7 @@ function dealCenter(S) {
       S.dealSeq.push({ to: 'T', card: c, slot, pixat: true });
       S.aside.push(c);    // se aparta a la vista de todos; entra en el mazo al acabar de repartir
       say(S, L(`S'ha pixat: ${RNA[c.r]} ya estaba en el tapete. Se aparta y volverá al mazo al acabar de repartir.`, `S'ha pixat: ${RNA[c.r]} ja estava al tapet. S'aparta i tornarà a la baralla en acabar de repartir.`), 'pixat');
-      if (SETTINGS.socarrat) { const t = 1 - team(S.dealer); say(S, L(`Sóc socarrat: ${TEAMN[t]} se apuntan 1.`, `Sóc socarrat: ${TEAMN[t]} s'apunten 1.`), 'pts'); addPts(S, t, 'pixat', 1); }
+      if (socarratOn()) { const t = 1 - team(S.dealer); say(S, L(`Sóc socarrat: ${TEAMN[t]} se apuntan 1.`, `Sóc socarrat: ${TEAMN[t]} s'apunten 1.`), 'pts'); addPts(S, t, 'pixat', 1); }
       continue;
     }
     S.slots[c.id] = slot; S.table.push(c);
@@ -908,7 +917,9 @@ const ordOn = () => SETTINGS.ordenar === 'mano' && !TUTG;
 const ordKey = () => isCoto() ? `co-${G.partidaNo}-${G.handNo}` : `cau-${S.handNo}-${S.round}`;
 const ordSave = () => { try { localStorage.setItem(ORDK, JSON.stringify(HORD)); } catch (e) {} };
 let NET = null;    // partida online (anfitrión o invitado)
-let SETTINGS = { partner: 'experto', rivals: 'experto', hints: false, labels: false, socarrat: false, speed: 1, deck: 'clasica', lang: 'es', names: ['Toni','Maria','Vicent'], cotoBest: 5, unlocked: false, showAll: false, share: null, alias: '', rank: false, rankAsked: false, voces: true, voz: 1, sonidos: true, ordenar: 'auto', color: 'verde' };
+let SETTINGS = { partner: 'experto', rivals: 'experto', hints: false, labels: false, socarrat: false, consejo: false, speed: 1, deck: 'clasica', lang: 'es', names: ['Toni','Maria','Vicent'], cotoBest: 5, unlocked: false, showAll: false, share: null, alias: '', rank: false, rankAsked: false, voces: true, voz: 1, sonidos: true, ordenar: 'auto', color: 'verde' };
+const SOCARRAT_DISP = false;   // 27 nov: «Sóc socarrat» oculto de momento (no sale en Ajustes y no se aplica aunque estuviera guardado); poner true para recuperarlo
+const socarratOn = () => SOCARRAT_DISP && !!SETTINGS.socarrat;
 try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem('cau.settings') || '{}')); } catch (e) {}
 applyLang(SETTINGS.lang, SETTINGS.names);
 const levelOf = p => p === 2 ? SETTINGS.partner : SETTINGS.rivals;
@@ -1499,7 +1510,7 @@ function coDeterminize0(G, p) {
   return null;
 }
 function coRolloutValue(d, t) { return (d.pts[t] + d.cantes[t]) - (d.pts[1 - t] + d.cantes[1 - t]); }
-const CO_EXP = { behindLead: 40, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: true, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0 };
+const CO_EXP = { behindLead: 40, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: true, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 6 };
 // Muy difícil. El metajuego cambia según el momento:
 // · mano normal, con montón: se guardan los triunfos para el arrastre y nunca se sale de triunfo;
 // · arrastre: se puede salir de triunfo para quitar los de los rivales;
@@ -1737,7 +1748,9 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
   if (!arr && G.trick.length < 3 && CO_EXP.safe3) {
     const aceSeen = s => G.played.includes(s * 10) || G.hands[p].some(c => c.s === s && c.r === 0) || G.trick.some(x => x.c.s === s && x.c.r === 0);
     const risky = c => c.r === 2 && c.s !== G.trump && !aceSeen(c.s);
-    const f = legal.filter(c => !risky(c)); if (f.length && f.length < legal.length) legal = f;
+    // (1 dic) salvo que la baza ya sea de mi pareja con una carta que nadie puede superar (p. ej. el as de triunfo): ahí el 3 se carga sin riesgo
+    const wn = G.trick.length ? coTrickWinner(G, G.trick) : null, sure = wn && team(wn.p) === t && coIsMaster(G, wn.c, coUnseen(G, p));
+    if (!sure) { const f = legal.filter(c => !risky(c)); if (f.length && f.length < legal.length) legal = f; }
     if (legal.length === 1) return legal[0].id;
   }
   // en el arrastre, saliendo: no salir con el 3 de triunfo si el as de triunfo no ha salido ni lo tengo yo (se lo come quien lo tenga)
@@ -1842,6 +1855,18 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
     const w = coTrickWinner(G, G.trick); if (coBeats(c, w.c, G.trump) || c.s === G.trick[0].c.s) return 0;
     return G.disc[(p + 2) % 4][c.s] > 0 ? -CO_EXP.discW : G.disc[p][c.s] > 0 ? CO_EXP.discW / 2 : 0;
   };
+  // (1 dic) irse de palos: al descartar con montón, preferir vaciar el palo más corto (uno o dos como mucho) para poder matar con triunfo en el arrastre,
+  // y que no sea un palo que su compañero ya suelta o del que ya está sin cartas (cada uno se va de palos distintos)
+  const vd = c => {
+    if (!CO_EXP.voidW || arr || lead || c.s === G.trump || !G.stock.length || c.s === G.trick[0].c.s) return 0;
+    const w = coTrickWinner(G, G.trick); if (coBeats(c, w.c, G.trump)) return 0;
+    const mate = (p + 2) % 4, mateSuit = (G.disc && G.disc[mate][c.s] > 0) || (G.voids[mate] || []).includes(c.s);
+    const k = G.hands[p].filter(x => x.s === c.s).length;
+    const voidsNow = [0, 1, 2, 3].filter(s => s !== G.trump && !G.hands[p].some(x => x.s === s)).length;
+    let v = 0;
+    if (k === 1 && voidsNow < 2) v = CO_EXP.voidW; else if (k === 2 && voidsNow < 2) v = CO_EXP.voidW / 3;
+    return mateSuit ? v - CO_EXP.voidW / 2 : v;
+  };
   // marcar: con rey y sota por cantar, regalar una figura de otro palo a los rivales avisa al compañero
   const myPair = [0, 1, 2, 3].filter(s => !G.sung.includes(s) && G.hands[p].some(c => c.s === s && c.r === C_REY) && G.hands[p].some(c => c.s === s && c.r === C_SOTA));
   const mk = c => {
@@ -1855,7 +1880,14 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
     const rest = G.hands[p].filter(x => x.s === c.s && x.id !== c.id);
     return rest.length === 1 && (rest[0].r === 0 || rest[0].r === 2) ? -CO_EXP.secoW : 0;
   };
-  let best = null, bv = -1e9; for (const c of legal) { const v = tot[c.id] / n - pen(c) + dsc(c) + mk(c) + seco(c) + Math.random() * 1e-3; if (v > bv) { bv = v; best = c.id; } }
+  // (1 dic) cubrir barato: con montón, ganar a un rival con una carta de 0-3 puntos que no es triunfo (p. ej. la sota sobre un 7) da la salida y el primer robo;
+  // las simulaciones lo dejan casi empatado con tirar un descarte, pero con las cartas reales y repartos imaginados sale mejor (mano del 1 dic: +14 ± 17)
+  const cov = c => {
+    if (!CO_EXP.cover || arr || lead || !G.stock.length || c.s === G.trump || CPTS[c.r] > 3) return 0;
+    const w = coTrickWinner(G, G.trick);
+    return team(w.p) !== t && coBeats(c, w.c, G.trump) ? CO_EXP.cover : 0;
+  };
+  let best = null, bv = -1e9; for (const c of legal) { const v = tot[c.id] / n - pen(c) + dsc(c) + vd(c) + mk(c) + seco(c) + cov(c) + Math.random() * 1e-3; if (v > bv) { bv = v; best = c.id; } }
   return best;
 }
 // En la mano de vueltas: carta que gana la baza seguro y con la que se llega a 101
@@ -1976,9 +2008,9 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-11-27-13';
+const APP_VER = 'cau-2026-12-02-1';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
-const APP_REL = '1.2.4.10';
+const APP_REL = '1.2.4.11';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
 // sus partidas llevan «-pruebas» en la versión y su online usa salas aparte (canales cc-p…), para no mezclarse con la oficial.
 const PRUEBAS = false;
@@ -2386,15 +2418,41 @@ function cauSpeaker(S) {
 function speakerName(S) { return NAMES[spkOf(S, S.bet.turnTeam)]; }
 function myTurn() { return S.phase === 'play' && S.turn === 0 && !busy && !fx && !S.over; }
 
+// Consejo del bot (27 nov, SOLO PRUEBAS y nunca online, como «Ver todas las cartas»): en tu turno marca la carta que jugaría el bot
+// «muy difícil» en tu lugar; tú eliges la que quieras. Queda anotado en la mano (Historial y «Copiar esta mano para analizar»)
+// qué aconsejó el bot, qué jugaste y si coinciden. Se calcula tras pintar la mano (el Coto piensa más) y se guarda por decisión.
+let ADV = null;   // { key, cid, ready }
+const advOn = () => PRUEBAS && !!SETTINGS.consejo && !NET && !TUTG;
+const advKeyCau = () => `c|${S.handNo}|${S.round}|${S.turn}|${S.hands[0].map(c => c.id).join()}|${S.table.map(c => c.id).join()}`;
+const advKeyCoto = () => `o|${G.partidaNo}|${G.handNo}|${G.trickNo}|${G.trick.length}|${G.hands[0].map(c => c.id).join()}`;
+function advGet(key, calc) {
+  if (ADV && ADV.key === key) return ADV;
+  const my = ADV = { key, cid: null, ready: false };
+  setTimeout(() => {
+    if (ADV !== my) return;
+    try { if ((isCoto() ? advKeyCoto() : advKeyCau()) === key) my.cid = calc(); } catch (e) { my.cid = null; }
+    my.ready = true;
+    if (ADV === my) { if (isCoto()) coRenderHand(); else renderHand(); }
+  }, 60);
+  return my;
+}
+function advNoteFor(cid) {
+  if (!advOn() || !ADV || ADV.key !== (isCoto() ? advKeyCoto() : advKeyCau())) return null;
+  const nm = id => { try { return cardName(isCoto() ? coCard(id) : S.hands[0].find(c => c.id === id)); } catch (e) { return String(id); } };
+  if (!ADV.ready || ADV.cid == null) return 'Consejo del bot: no estaba calculado cuando jugaste';
+  return `Consejo del bot: ${nm(ADV.cid)} · tú: ${nm(cid)} — ${ADV.cid === cid ? 'coincide' : 'distinta'}`;
+}
+
 function renderHand() {
   if (isCoto()) return;
   const mine = myTurn();
   if (DRAG && DRAG.on) return;   // no se redibuja mientras arrastras una carta
+  const adv = mine && advOn() && S.hands[0].length > 1 ? advGet(advKeyCau(), () => botChooseExperto(S, 0)) : null;
   $('hand').classList.toggle('ordmano', ordOn());
   $('hand').innerHTML = myOrder(S.hands[0], S.myDeal || (S.dealSeq || []).filter(x => x.to === 0 && x.id != null).map(x => x.id)).filter(c => !(fx && fx.card.id === c.id)).slice(0, dealView ? dealView.n[0] : 3).map(c => {
     let h = '', cls = ''; if (mine && SETTINGS.hints) try { [h, cls] = hintFor(c.id); } catch (e) {}
     const tw = mine && TUTG && TUTG.cau ? tutCauWant() : null, lock = mine && TUTG && TUTG.cau && ((tw != null && c.id !== tw) || (S.round === 2 && canFirst(S, 0)));
-    return `<button class="hc ${tw === c.id ? 'tutpick' : ''}" type="button" data-id="${c.id}" ${mine && !lock ? '' : 'disabled'}>${cardHTML(c)}<span class="hint ${cls}" ${h ? '' : 'style="visibility:hidden"'}>${h || '·'}</span></button>`;
+    return `<button class="hc ${tw === c.id ? 'tutpick' : ''}${adv && adv.ready && adv.cid === c.id ? ' botpick' : ''}" type="button" data-id="${c.id}" ${mine && !lock ? '' : 'disabled'}>${cardHTML(c)}<span class="hint ${cls}" ${h ? '' : 'style="visibility:hidden"'}>${h || '·'}</span></button>`;
   }).join('');
 }
 
@@ -2608,6 +2666,7 @@ async function drainFeed(untilDeal) {
 }
 
 async function doPlay(p, cid) {
+  const advNote = p === 0 ? advNoteFor(cid) : null;   // consejo del bot (solo pruebas)
   const tutD = TUTG && TUTG.cau && S.round === 1 ? 13 - S.hands.reduce((a, h) => a + h.length, 0) : 0;   // jugada nº tutD del primer reparto guiado
   const sim = clone(S); sim.feed = [];
   const res = applyPlay(sim, p, cid);
@@ -2635,6 +2694,7 @@ async function doPlay(p, cid) {
   fx = null; if (res.take.length) sfxNet('rec');   // se lleva las cartas de la mesa
   sim.bubbles[p] = cap ? cap.txt : '';
   if (special) sim.bubbles[special.p] = special.txt.replace(/[¡!]/g, '');
+  if (advNote) say(sim, advNote);
   say(sim, `${p === 0 ? L('Juegas', 'Jugues') : NAMES[p] + L(' juega', ' juga')} ${cardName(res.card)} — ${res.ev.map(e => e.txt).join(' · ')}.`);
   const roundBefore = sim.round;
   afterPlay(sim);
@@ -2682,7 +2742,7 @@ async function animateDeal(withTable) {
       if (st.pixat) {
         dealView.temp = { card: st.card, slot: st.slot }; renderTable(); netSchedule();
         narr = L(`<b>S'ha pixat:</b> ${RNA[st.card.r]} ya estaba en el tapete. Se aparta y volverá al mazo al acabar de repartir.`, `<b>S'ha pixat:</b> ${RNA[st.card.r]} ja estava al tapet. S'aparta i tornarà a la baralla en acabar de repartir.`); $('narr').innerHTML = narr;
-        await callout("S'ha pixat", SETTINGS.socarrat ? `${TEAMN[1 - team(S.dealer)]} · +1` : `${RN[st.card.r]} ${L('repetido', 'repetit')}`);
+        await callout("S'ha pixat", socarratOn() ? `${TEAMN[1 - team(S.dealer)]} · +1` : `${RN[st.card.r]} ${L('repetido', 'repetit')}`);
         dealView.temp = null; renderTable(); netSchedule();
         netEv({ k: 'cfly', from: 'T', slot: st.slot, p: S.dealer });
         await fly(slotXY(st.slot), [ox, oy]);
@@ -4310,47 +4370,65 @@ function showTutorial(g, i) {
 }
 // Ajustes en 4 pestañas (6 nov); las explicaciones salen al tocar «ⓘ».
 let CRED_FROM_SET = false;
+let SET_SEP = false, SET_NAMES = false, SET_REC = false;   // 27 nov: lo que se despliega en Ajustes (nivel por separado, nombres de los bots, recuperar puntuación)
 function setOpt(label, control, desc) {
   return `<div class="opt"><label>${label}${desc ? ` <button class="info" type="button" data-info aria-label="${L('Más información', 'Més informació')}">ⓘ</button>` : ''}</label>${control}${desc ? `<span class="desc tip">${desc}</span>` : ''}</div>`;
 }
 function showSettings() {
   panelBack = 'menu';
-  const off = [[false, L('Quitadas', 'Llevades')], [true, L('Puestas', 'Posades')]];
-  const TABS = [['partida', '🎮', L('Partida', 'Partida')], ['sonido', '🔊', L('Sonido', 'So')], ['ayudas', '💡', L('Ayudas', 'Ajudes')], ['perfil', '👤', L('Perfil', 'Perfil')]];
+  const off = [[false, L('Desactivado', 'Desactivat')], [true, L('Activado', 'Activat')]];
+  const TABS = [['partida', '🎮', L('Partida', 'Partida')], ['aspecto', '🎨', L('Aspecto', 'Aspecte')], ['sonido', '🔊', L('Sonido', 'So')], ['perfil', '👤', L('Perfil', 'Perfil')]];
+  if (SETTINGS.setTab === 'ayudas') SETTINGS.setTab = 'aspecto';   // la pestaña Ayudas ya no existe (27 nov)
   const tab = TABS.some(t => t[0] === SETTINGS.setTab) ? SETTINGS.setTab : 'partida';
   const tabs = `<div class="tabs settabs" role="group">${TABS.map(([k, ic, l]) => `<button type="button" data-act="settab" data-t="${k}" aria-pressed="${k === tab}"><span aria-hidden="true">${ic}</span> ${l}</button>`).join('')}</div>`;
   let body = '';
-  if (tab === 'partida') body = [
-    setOpt(L('Idioma', 'Idioma'), seg('lang', [['es','Castellano'],['va','Valencià']], LANG, true)),
-    setOpt(L('Color', 'Color'), seg('color', [['granate', L('Granate', 'Granat')], ['verde', L('Verde', 'Verd')]], SETTINGS.color === 'granate' ? 'granate' : 'verde', true), L('Verde: el tapete de siempre en la mesa y en toda la interfaz. Granate: el color de las primeras versiones.', 'Verd: el tapet de sempre a la taula i en tota la interfície. Granat: el color de les primeres versions.')),
-    setOpt(L('Baraja', 'Baralla'), seg('deck', [['moderna','Moderna'],['clasica', L('Clásica', 'Clàssica')]], SETTINGS.deck, true), L('La clásica es la «Baraja española» de Basquetteur (Wikimedia Commons, licencia CC BY-SA). Más en Créditos.', 'La clàssica és la «Baraja española» de Basquetteur (Wikimedia Commons, llicència CC BY-SA). Més en Crèdits.')),
-    setOpt(L('Ritmo', 'Ritme'), seg('speed', [[0, L('Lento', 'Lent')], [1, 'Normal'], [2, L('Rápido', 'Ràpid')]], speedIx), L('Lo que tardan los bots en jugar, las pausas y también el reparto de las cartas (su sonido va al mismo ritmo).', 'El que tarden els bots a jugar, les pauses i també el repartiment de les cartes (el seu so va al mateix ritme).')),
-    setOpt(L('Coto al mejor de', 'Coto al millor de'), seg('cotoBest', [[3, L('3 partidas', '3 partides')], [5, L('5 partidas', '5 partides')]], SETTINGS.cotoBest || 5, true)),
-    setOpt(L(`Tu compañero (${esc(NAMES[2])})`, `El teu company (${esc(NAMES[2])})`), seg('partner', LVL(), SETTINGS.partner)),
-    setOpt(L(`Rivales (${esc(NAMES[1])} y ${esc(NAMES[3])})`, `Rivals (${esc(NAMES[1])} i ${esc(NAMES[3])})`), seg('rivals', LVL(), SETTINGS.rivals)),
-    `<div class="opt"><label>${L('Nombres de los bots', 'Noms dels bots')}</label><div class="names">
+  if (tab === 'partida') {
+    const sep = SET_SEP || SETTINGS.partner !== SETTINGS.rivals;
+    body = [
+      setOpt(L('Ritmo', 'Ritme'), seg('speed', [[0, L('Lento', 'Lent')], [1, 'Normal'], [2, L('Rápido', 'Ràpid')]], speedIx), L('Lo que tardan los bots en jugar, las pausas y también el reparto de las cartas (su sonido va al mismo ritmo).', 'El que tarden els bots a jugar, les pauses i també el repartiment de les cartes (el seu so va al mateix ritme).')),
+      setOpt(L('Coto al mejor de', 'Coto al millor de'), seg('cotoBest', [[3, L('3 partidas', '3 partides')], [5, L('5 partidas', '5 partides')]], SETTINGS.cotoBest || 5, true)),
+      sep ? [
+        setOpt(L(`Tu compañero (${esc(NAMES[2])})`, `El teu company (${esc(NAMES[2])})`), seg('partner', LVL(), SETTINGS.partner), L('«Muy difícil» es el único nivel que cuenta para la clasificación (los dos, compañero y rivales).', '«Molt difícil» és l’únic nivell que compta per a la classificació (els dos, company i rivals).')),
+        setOpt(L(`Rivales (${esc(NAMES[1])} y ${esc(NAMES[3])})`, `Rivals (${esc(NAMES[1])} i ${esc(NAMES[3])})`), seg('rivals', LVL(), SETTINGS.rivals)),
+        `<button class="lnk" type="button" data-act="setsame">${L('Usar el mismo nivel para todos', 'Usar el mateix nivell per a tots')}</button>`
+      ].join('') : [
+        setOpt(L('Nivel de los bots', 'Nivell dels bots'), seg('bots', LVL(), SETTINGS.partner), L('Vale para tu compañero y para los rivales. «Muy difícil» es el único nivel que cuenta para la clasificación.', 'Val per al teu company i per als rivals. «Molt difícil» és l’únic nivell que compta per a la classificació.')),
+        `<button class="lnk" type="button" data-act="setsep">${L('Ajustar compañero y rivales por separado', 'Ajustar company i rivals per separat')}</button>`
+      ].join(''),
+      SET_NAMES ? `<div class="opt"><label>${L('Nombres de los bots', 'Noms dels bots')}</label><div class="names">
     <span><small>${L('Compañero', 'Company')}</small><input id="nm2" type="text" maxlength="14" value="${esc(NAMES[2])}"></span>
     <span><small>${L('Rival de la derecha', 'Rival de la dreta')}</small><input id="nm1" type="text" maxlength="14" value="${esc(NAMES[1])}"></span>
-    <span><small>${L('Rival de la izquierda', "Rival de l'esquerra")}</small><input id="nm3" type="text" maxlength="14" value="${esc(NAMES[3])}"></span></div></div>`,
-    setOpt('Sóc socarrat', seg('socarrat', [[false,'No'],[true,'Sí']], SETTINGS.socarrat, true), L("A la manera de Cocentaina: cada vez que s'ha pixat al repartir, la pareja que no reparte se apunta un punto.", "A la manera de Cocentaina: cada vegada que s'ha pixat en repartir, la parella que no dona s'apunta un punt."))
-  ].join('');
+    <span><small>${L('Rival de la izquierda', "Rival de l'esquerra")}</small><input id="nm3" type="text" maxlength="14" value="${esc(NAMES[3])}"></span></div>
+    <button class="lnk" type="button" data-act="setnames">${L('Ocultar nombres', 'Amagar els noms')}</button></div>`
+        : `<div class="opt"><button class="btn" type="button" data-act="setnames">${L('Cambiar nombres de los bots', 'Canviar els noms dels bots')}</button></div>`,
+      SOCARRAT_DISP ? setOpt('Sóc socarrat', seg('socarrat', [[false,'No'],[true,'Sí']], SETTINGS.socarrat, true), L("A la manera de Cocentaina: cada vez que s'ha pixat al repartir, la pareja que no reparte se apunta un punto.", "A la manera de Cocentaina: cada vegada que s'ha pixat en repartir, la parella que no dona s'apunta un punt.")) : ''
+    ].join('');
+  }
   if (tab === 'sonido') body = [
     setOpt(L('Sonidos de cartas', 'Sons de cartes'), seg('sonidos', off, SETTINGS.sonidos !== false, true), L('Al echar carta, llevarse cartas, repartir y robar.', 'En tirar carta, endur-se cartes, repartir i robar.')),
     setOpt(L('Voces', 'Veus'), seg('voces', off, SETTINGS.voces !== false, true), L('Se oye «Bac!», «De nit!», «Les quaranta!»… cuando pasa en la mesa (Cau y Coto).', 'Se sent «Bac!», «De nit!», «Les quaranta!»… quan passa al tapet (Cau i Coto).')),
     SETTINGS.voces !== false ? setOpt(L('Tu voz', 'La teua veu'), seg('voz', Array.from({ length: VOZ_N }, (_, i) => [i + 1, L('Voz ', 'Veu ') + (i + 1)]), vozNum(SETTINGS.voz), VOZ_N === 2), L('Al tocar una, la oyes. Los demás jugadores hablan con las otras; en el online, cada uno con la que haya elegido.', "En tocar-ne una, la sents. La resta de jugadors parlen amb les altres; en l'online, cadascú amb la que haja triat.")) : ''
   ].join('');
-  if (tab === 'ayudas') body = [
-    setOpt(L('Ayudas en tus cartas (Cau)', 'Ajudes en les teues cartes (Cau)'), seg('hints', off, SETTINGS.hints, true), L('Muestran debajo de cada carta qué pasa si la juegas (Captura 3, Bac +2…).', 'Mostren davall de cada carta què passa si la jugues (Arreplega 3, Bac +2…).')),
-    setOpt(L('Ordenar mis cartas', 'Ordenar les meues cartes'), seg('ordenar', [['auto', L('Automático', 'Automàtic')], ['mano', L('A mano', 'A mà')]], SETTINGS.ordenar === 'mano' ? 'mano' : 'auto', true), L('A mano: arrastra una carta a su sitio (tocar sin mover sigue jugándola). Las cartas nuevas entran por la izquierda. Solo cambia cómo las ves tú.', "A mà: arrossega una carta al seu lloc (tocar-la sense moure la continua jugant). Les cartes noves entren per l'esquerra. Només canvia com les veus tu.")),
-    setOpt(L('Etiquetas bajo el nombre', 'Etiquetes davall del nom'), seg('labels', off, SETTINGS.labels, true), L('Recuerdan la última jugada de cada uno (Bac, Limpia, Captura 2…). El «De nit» se ve siempre.', "Recorden l'última jugada de cadascú (Bac, Limpia, Arreplega 2…). El «De nit» es veu sempre.")),
-    PRUEBAS ? setOpt(`🧪 ${L('Ver todas las cartas (pruebas)', 'Vore totes les cartes (proves)')}`, seg('showAll', off, !!SETTINGS.showAll, true), L('Para estudiar a los bots: enseña las cartas de tu compañero y de los rivales. Solo contra bots.', 'Per a estudiar els bots: mostra les cartes del teu company i dels rivals. Només contra bots.')) : ''
-  ].join('');
+  if (tab === 'aspecto') {
+    const ay = SETTINGS.hints ? 'todas' : SETTINGS.labels ? 'etiquetas' : 'ninguna';
+    body = [
+      setOpt(L('Idioma', 'Idioma'), seg('lang', [['es','Castellano'],['va','Valencià']], LANG, true)),
+      setOpt(L('Color', 'Color'), seg('color', [['granate', L('Granate', 'Granat')], ['verde', L('Verde', 'Verd')]], SETTINGS.color === 'granate' ? 'granate' : 'verde', true), L('Verde: el tapete de siempre en la mesa y en toda la interfaz. Granate: el color de las primeras versiones.', 'Verd: el tapet de sempre a la taula i en tota la interfície. Granat: el color de les primeres versions.')),
+      setOpt(L('Baraja', 'Baralla'), seg('deck', [['moderna','Moderna'],['clasica', L('Clásica', 'Clàssica')]], SETTINGS.deck, true), L('La clásica es la «Baraja española» de Basquetteur (Wikimedia Commons, licencia CC BY-SA). Más en Créditos.', 'La clàssica és la «Baraja española» de Basquetteur (Wikimedia Commons, llicència CC BY-SA). Més en Crèdits.')),
+      setOpt(L('Ordenar mis cartas', 'Ordenar les meues cartes'), seg('ordenar', [['auto', L('Automático', 'Automàtic')], ['mano', L('A mano', 'A mà')]], SETTINGS.ordenar === 'mano' ? 'mano' : 'auto', true), L('A mano: arrastra una carta a su sitio (tocar sin mover sigue jugándola). Las cartas nuevas entran por la izquierda. Solo cambia cómo las ves tú.', "A mà: arrossega una carta al seu lloc (tocar-la sense moure la continua jugant). Les cartes noves entren per l'esquerra. Només canvia com les veus tu.")),
+      setOpt(L('Ayudas (Cau)', 'Ajudes (Cau)'), seg('ayudas', [['ninguna', L('Ninguna', 'Cap')], ['etiquetas', L('Etiquetas', 'Etiquetes')], ['todas', L('Etiquetas y ayudas', 'Etiquetes i ajudes')]], ay), L('Etiquetas: recuerdan la última jugada de cada uno bajo su nombre (Bac, Limpia, Captura 2…). Ayudas: muestran debajo de cada una de tus cartas qué pasa si la juegas (Captura 3, Bac +2…). El «De nit» se ve siempre.', "Etiquetes: recorden l'última jugada de cadascú davall del seu nom (Bac, Limpia, Arreplega 2…). Ajudes: mostren davall de cada carta teua què passa si la jugues (Arreplega 3, Bac +2…). El «De nit» es veu sempre.")),
+      PRUEBAS ? setOpt('🧪 Consejo del bot (pruebas)', seg('consejo', off, !!SETTINGS.consejo, true), 'En tu turno marca con un robot azul la carta que jugaría el bot «muy difícil» en tu lugar (en el Coto tarda un momento en salir). Tú eliges la que quieras. En el Historial y en «Copiar esta mano» queda anotado qué aconsejó, qué jugaste y si coinciden. Solo contra bots.') : '',
+      PRUEBAS ? setOpt(`🧪 ${L('Ver todas las cartas (pruebas)', 'Vore totes les cartes (proves)')}`, seg('showAll', off, !!SETTINGS.showAll, true), L('Para estudiar a los bots: enseña las cartas de tu compañero y de los rivales. Solo contra bots.', 'Per a estudiar els bots: mostra les cartes del teu company i dels rivals. Només contra bots.')) : ''
+    ].join('');
+  }
   if (tab === 'perfil') body = [
     `<div class="opt"><label>${L('Alias', 'Àlies')}</label><div class="names" style="grid-template-columns:1fr"><span><input id="aliasset" type="text" maxlength="20" value="${esc(SETTINGS.alias || '')}" aria-label="${L('Alias', 'Àlies')}"></span></div></div>`,
+    `<div class="setsub">${L('Privacidad', 'Privadesa')}</div>`,
     setOpt(L('Compartir mis partidas', 'Compartir les meues partides'), seg('share', off.map(([v]) => [v, v ? L('Sí', 'Sí') : 'No']), !!SETTINGS.share, true), L('Envía tus manos (cartas, jugadas y marcador, sin datos personales) para mejorar los bots.', 'Envia les teues mans (cartes, jugades i marcador, sense dades personals) per a millorar els bots.')),
     setOpt(L('Aparecer en la clasificación', 'Aparéixer en la classificació'), seg('rank', off.map(([v]) => [v, v ? L('Sí', 'Sí') : 'No']), !!SETTINGS.rank, true), L('Tus partidas contra bots «muy difícil» cuentan en la clasificación, con tu alias. Solo se envía el resultado de cada partida (ganada o perdida). Si lo quitas, dejas de aparecer y no se envía nada más.', 'Les teues partides contra bots «molt difícil» compten en la classificació, amb el teu àlies. Només s’envia el resultat de cada partida (guanyada o perduda). Si ho lleves, deixes d’aparéixer i no s’envia res més.')),
+    `<div class="setsub">${L('Tu cuenta', 'El teu compte')}</div>`,
     `<div class="opt"><button class="btn" type="button" data-act="stats">📊 ${L('Mis estadísticas', 'Les meues estadístiques')}</button></div>`,
-    `<div class="opt"><label>${L('Tu código de recuperación', 'El teu codi de recuperació')}</label><p class="desc">${L('Guárdalo: si cambias de móvil o reinstalas la app, escríbelo aquí abajo y recuperas tu puntuación. No lo compartas: quien lo tenga puede jugar como tú.', 'Guarda’l: si canvies de mòbil o reinstal·les l’app, escriu-lo ací baix i recuperes la teua puntuació. No el compartisques: qui el tinga pot jugar com tu.')}</p><p class="rkcode"><b id="rkmine">${esc(deviceId())}</b> <button class="btn" type="button" data-act="rk-copy">${L('Copiar', 'Copiar')}</button></p><div class="names" style="grid-template-columns:1fr"><span><input id="rkcode" type="text" maxlength="16" placeholder="${L('Código de otro móvil', 'Codi d’un altre mòbil')}" aria-label="${L('Código de recuperación', 'Codi de recuperació')}" autocomplete="off" autocapitalize="off"></span></div><div class="acts"><button class="btn" type="button" data-act="rk-restore">${L('Recuperar', 'Recuperar')}</button></div><p class="desc" id="rkmsg"></p></div>`,
+    SET_REC ? `<div class="opt"><label>${L('Tu código de recuperación', 'El teu codi de recuperació')}</label><p class="desc">${L('Guárdalo: si cambias de móvil o reinstalas la app, escríbelo aquí abajo y recuperas tu puntuación. No lo compartas: quien lo tenga puede jugar como tú.', 'Guarda’l: si canvies de mòbil o reinstal·les l’app, escriu-lo ací baix i recuperes la teua puntuació. No el compartisques: qui el tinga pot jugar com tu.')}</p><p class="rkcode"><b id="rkmine">${esc(deviceId())}</b> <button class="btn" type="button" data-act="rk-copy">${L('Copiar', 'Copiar')}</button></p><div class="names" style="grid-template-columns:1fr"><span><input id="rkcode" type="text" maxlength="16" placeholder="${L('Código de otro móvil', 'Codi d’un altre mòbil')}" aria-label="${L('Código de recuperación', 'Codi de recuperació')}" autocomplete="off" autocapitalize="off"></span></div><div class="acts"><button class="btn" type="button" data-act="rk-restore">${L('Recuperar', 'Recuperar')}</button></div><p class="desc" id="rkmsg"></p><button class="lnk" type="button" data-act="setrec">${L('Ocultar', 'Amagar')}</button></div>` : `<div class="opt"><button class="btn" type="button" data-act="setrec">${L('Cambiar de móvil o recuperar puntuación', 'Canviar de mòbil o recuperar la puntuació')}</button></div>`,
     `<div class="opt"><button class="btn" type="button" data-act="credits-set">${L('Créditos', 'Crèdits')}</button></div>`
   ].join('');
   showPanel(`<h2>${L('Ajustes', 'Ajusts')}</h2>${tabs}<div class="setbody">${body}</div>
@@ -4482,9 +4560,11 @@ $('panel').addEventListener('click', e => {
   const sb = e.target.closest('[data-set]');
   if (sb) {
     const k = sb.dataset.set, v = sb.dataset.val;
-    if (k === 'hints' || k === 'labels' || k === 'socarrat' || k === 'showAll' || k === 'share' || k === 'rank' || k === 'voces' || k === 'sonidos') SETTINGS[k] = v === 'true';
+    if (k === 'hints' || k === 'labels' || k === 'socarrat' || k === 'showAll' || k === 'consejo' || k === 'share' || k === 'rank' || k === 'voces' || k === 'sonidos') SETTINGS[k] = v === 'true';
     else if (k === 'speed') speedIx = +v;
     else if (k === 'cotoBest') SETTINGS.cotoBest = +v;
+    else if (k === 'bots') { SETTINGS.partner = v; SETTINGS.rivals = v; }   // un solo nivel para compañero y rivales
+    else if (k === 'ayudas') { SETTINGS.hints = v === 'todas'; SETTINGS.labels = v !== 'ninguna'; }
     else if (k === 'voz') { SETTINGS.voz = vozNum(v); const sv = SETTINGS.voces; SETTINGS.voces = true; vozPlay('denit', SETTINGS.voz); SETTINGS.voces = sv; }
     else SETTINGS[k] = v;
     if (k === 'lang') applyLang(SETTINGS.lang, SETTINGS.names);
@@ -4521,7 +4601,11 @@ $('panel').addEventListener('click', e => {
   if (a === 'rk-tab') { RK[b.dataset.k] = b.dataset.v; showRank(); return; }
   if (a === 'rank-go') { SETTINGS.rankAsked = true; SETTINGS.setTab = 'perfil'; saveSettings(); return showSettings(); }
   if (a === 'rank-no') { SETTINGS.rankAsked = true; saveSettings(); return showMenu(); }
-  if (a === 'settab') { SETTINGS.setTab = b.dataset.t; saveSettings(); showSettings(); }
+  if (a === 'settab') { SETTINGS.setTab = b.dataset.t; saveSettings(); showSettings(); return; }
+  if (a === 'setsep') { SET_SEP = true; return showSettings(); }
+  if (a === 'setsame') { SET_SEP = false; SETTINGS.rivals = SETTINGS.partner; saveSettings(); return showSettings(); }
+  if (a === 'setnames') { SET_NAMES = !SET_NAMES; return showSettings(); }
+  if (a === 'setrec') { SET_REC = !SET_REC; return showSettings(); }
   if (a === 'learn') showTutorial('coto', 0);
   if (a === 'tut') showTutorial(b.dataset.g, +b.dataset.i);
   if (a === 'tut-play') startGame(b.dataset.g);
@@ -4645,8 +4729,9 @@ function coRenderHand() {
   $('hand').classList.add('co-hand');
   if (DRAG && DRAG.on) return;   // no se redibuja mientras arrastras una carta
   $('hand').classList.toggle('ordmano', ordOn() && !coDealView);
+  const adv = advOn() && !coDealView && !coFx && !busy && G.phase === 'play' && G.turn === 0 && legal.length > 1 ? advGet(advKeyCoto(), () => coBotChoose(G, 0, 'experto')) : null;
   const order = coDealView && G.dealOrder ? G.dealOrder.map(id => G.hands[0].find(c => c.id === id)).filter(Boolean) : myOrder(G.hands[0], G.dealOrder);
-  $('hand').innerHTML = order.filter(c => !coHide.has(c.id)).slice(0, n).map(c => `<button class="hc ${c.id === pick ? 'tutpick' : ''}" type="button" data-id="${c.id}" ${legal.includes(c.id) ? '' : 'disabled'}>${cardHTML(c)}</button>`).join('');
+  $('hand').innerHTML = order.filter(c => !coHide.has(c.id)).slice(0, n).map(c => `<button class="hc ${c.id === pick ? 'tutpick' : ''}${adv && adv.ready && adv.cid === c.id ? ' botpick' : ''}" type="button" data-id="${c.id}" ${legal.includes(c.id) ? '' : 'disabled'}>${cardHTML(c)}</button>`).join('');
 }
 function coRenderBottom() {
   const el = $('bottom');
@@ -4725,6 +4810,7 @@ async function coAnimSwap(p) {
 }
 async function coDoPlay(p, id) {
   const c = G.hands[p].find(x => x.id === id), k = G.trickNo;
+  const advNote = p === 0 ? advNoteFor(id) : null; if (advNote && G.rec) G.rec.ev.push('  ' + advNote);   // consejo del bot (solo pruebas)
   coFx = { p, id };
   const r = coPlay(G, p, id);
   // lo que se roba ya está en las manos del motor: se esconde hasta que llegue volando
