@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-HSzPnqJ7Tb3+PMLDRorB+iGIfXd83h0/7dMb7jZaZFA=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-5SCLVS88Cf32+XxyQsl2hvYnuJinWDQzhp4KTwl4bnk=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -2019,7 +2019,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-03-6';
+const APP_VER = 'cau-2026-12-03-7';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.12';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
@@ -5022,9 +5022,16 @@ function startVueltas() {
   TUTG = null; GEN++; busy = false; coDealView = null; dealView = null; fx = null; coFx = null; coShowLast = false; coHide = new Set(); coPend = 0; coReveal = false;
   APP.mode = 'coto'; APP.M = null; hasSaved = true; closePanel();
   G = cotoNewMatch(1); G.practice = true;
-  // marcador al azar como al acabar una primera mano en la que nadie llega a 101: suman entre 130 y 190 y ninguno pasa de 100
-  const tot = 130 + Math.floor(Math.random() * 61), lo = Math.max(30, tot - 100), hi = Math.min(100, tot - 30), a = lo + Math.floor(Math.random() * (hi - lo + 1));
-  G.score = [a, tot - a]; G.handNo = 1; cotoNewHand(G);
+  // marcador al azar como al acabar una primera mano real: 120 puntos de cartas repartidos entre las dos parejas, 10 de últimas para una, y cantes (20 o 40, de 0 a 3); si alguien llega a 101 se vuelve a sacar
+  const rn = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+  let sc;
+  do {
+    const c0 = Math.max(35, Math.min(85, Math.round(60 + rn() * 14)));
+    sc = [c0, 120 - c0]; sc[Math.random() < 0.5 ? 0 : 1] += 10;
+    const nc = [0, 0, 1, 1, 1, 2, 2, 3][Math.floor(Math.random() * 8)];
+    for (let k = 0; k < nc; k++) sc[Math.random() < 0.5 ? 0 : 1] += Math.random() < 0.15 ? 40 : 20;
+  } while (sc[0] > 100 || sc[1] > 100);
+  G.score = sc; G.handNo = 1; cotoNewHand(G);
   beginCoto();
 }
 function startGame(mode) {
