@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-1fke9ufR9o82UjsrldqSKBxzcb3UT3ChO/QBBTIw8eQ=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GoQ0BP3dRY8xlOiQk7b3WRJtCTodueZH92rqPzfwN4s=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07170e">
 <meta name="description" content="CotoCau: el Coto y el Cau, los juegos de cartas de las filaes de Alcoy. Juega con tu compañera contra dos rivales.">
@@ -1744,11 +1744,12 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
       if (legal.length === 1) return legal[0].id;
     }
   }
-  // (3 dic) en vueltas, con la baza de los rivales y ellos a punto de salirse (90 o más): no regalarles ni 2-3 puntos si tengo una carta de 0 puntos que tampoco gana
+  // (3 dic) en vueltas, con la baza de los rivales y ellos a punto de salirse (90 o más contando lo que ya hay en la mesa): no regalarles ni 2-3 puntos si tengo una carta de 0 puntos que tampoco gana
   if (!lead && !arr && G.vueltas && CO_EXP.denyOut) {
     const w = coTrickWinner(G, G.trick);
-    if (team(w.p) !== t && G.score[1 - t] >= CO_EXP.denyOut) {
-      const z = legal.filter(c => !coBeats(c, w.c, G.trump) && CPTS[c.r] === 0);
+    const sc = G.score[1 - t] + G.trick.reduce((a, x) => a + CPTS[x.c.r], 0);   // marcador de ellos + lo que ya hay en la mesa
+    if (team(w.p) !== t && sc >= CO_EXP.denyOut && sc < 101) {
+      const z = legal.filter(c => coBeats(c, w.c, G.trump) || CPTS[c.r] === 0);   // ganar la baza o soltar una carta sin puntos
       if (z.length) legal = z;
       if (legal.length === 1) return legal[0].id;
     }
@@ -2018,9 +2019,9 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-03-5';
+const APP_VER = 'cau-2026-12-03-9';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
-const APP_REL = '1.2.4.12';
+const APP_REL = '1.2.4.13';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
 // sus partidas llevan «-pruebas» en la versión y su online usa salas aparte (canales cc-p…), para no mezclarse con la oficial.
 const PRUEBAS = false;
@@ -4594,6 +4595,7 @@ $('panel').addEventListener('click', e => {
   if (a === 'continue') { closePanel(); render(); if (APP.mode === 'cotocau' && APP.M.stage === 'draw') return showDraw(); loop(); }
   if (a === 'play') showPlay();
   if (a === 'play-cau') startGame('cau');
+  if (PRUEBAS && (a === 'play-vueltas' || a === 'vueltas-new')) startVueltas();
   if (a === 'play-coto' || a === 'play-cotocau') { const t = a.slice(5); startGame(t); }
   if (a === 'co-next') { coNext(G); closePanel(); beginCoto(); }
   if (a === 'newcoto') { if (NET && NET.role === 'host') { rkNetBegin('coto'); G = cotoNewMatch(cotoBestNow()); G.remotePass = {}; closePanel(); beginCoto(); } else startGame('coto'); }
@@ -4938,8 +4940,8 @@ function showCotoSummary() {
   if (NET && G.phase === 'cotoEnd') rkNetEnd('coto', G.winner === 0);
   if (NET && NET.role === 'guest') return netGuestSummary();
   if (G.phase === 'cotoEnd' && !G.cotoSaid) { G.cotoSaid = true; setTimeout(() => voz('cotoes', G.winner === 0 ? 0 : 1), 900); }   // «El coto és nostre!»
-  shareRec(G.rec, 'coto', { score: G.score.slice(), phase: G.phase, partidaWinner: G.partidaWinner ?? null, wins: G.wins.slice(), mid: !!G.endMid, summary: G.handSummary || null });
-  if (G.phase === 'cotoEnd') rkEnd('coto', G.winner === 0);
+  if (!G.practice) shareRec(G.rec, 'coto', { score: G.score.slice(), phase: G.phase, partidaWinner: G.partidaWinner ?? null, wins: G.wins.slice(), mid: !!G.endMid, summary: G.handSummary || null });
+  if (G.phase === 'cotoEnd' && !G.practice) rkEnd('coto', G.winner === 0);
   const H = G.handSummary || [{ pts: 0, cantes: 0, ultimas: 0, total: 0 }, { pts: 0, cantes: 0, ultimas: 0, total: 0 }];
   const row = (l, k) => `<tr><td>${l}</td><td>${H[0][k]}</td><td>${H[1][k]}</td></tr>`;
   const sc = i => { const [n, w] = coScoreTxt(G.score[i]); return `${n} ${w}`; };
@@ -4949,8 +4951,8 @@ function showCotoSummary() {
     title = G.partidaWinner === 0 ? L('Partida para vosotros', 'Partida per a vosaltres') : L('Partida para ellos', 'Partida per a ells');
     btn = `<button class="btn primary" type="button" data-act="co-next">${L('Siguiente partida', 'Partida següent')}</button>`;
   } else {
-    title = G.winner === 0 ? L('¡Habéis ganado el coto!', 'Heu guanyat el coto!') : L('Han ganado el coto ellos', 'Han guanyat el coto ells');
-    btn = APP.mode === 'cotocau' ? `<button class="btn primary" type="button" data-act="match">${L('Continuar', 'Continuar')}</button>` : NET ? netEndActs() : `<button class="btn" type="button" data-act="menu">${L('Salir al menú', 'Eixir al menú')}</button><button class="btn primary" type="button" data-act="newcoto">${L('Nuevo coto', 'Coto nou')}</button>`;
+    title = G.practice ? (G.winner === 0 ? L('Vueltas: ganáis vosotros', 'Voltes: guanyeu vosaltres') : L('Vueltas: ganan ellos', 'Voltes: guanyen ells')) : G.winner === 0 ? L('¡Habéis ganado el coto!', 'Heu guanyat el coto!') : L('Han ganado el coto ellos', 'Han guanyat el coto ells');
+    btn = G.practice ? `<button class="btn" type="button" data-act="menu">${L('Salir al menú', 'Eixir al menú')}</button><button class="btn primary" type="button" data-act="vueltas-new">${L('Otra mano de vueltas', 'Altra mà de voltes')}</button>` : APP.mode === 'cotocau' ? `<button class="btn primary" type="button" data-act="match">${L('Continuar', 'Continuar')}</button>` : NET ? netEndActs() : `<button class="btn" type="button" data-act="menu">${L('Salir al menú', 'Eixir al menú')}</button><button class="btn primary" type="button" data-act="newcoto">${L('Nuevo coto', 'Coto nou')}</button>`;
   }
   showPanel(`<h2>${title}</h2>
   <table class="sum"><thead><tr><th></th><th class="us">${TEAMN[0]}</th><th class="them">${TEAMN[1]}</th></tr></thead><tbody>
@@ -5013,6 +5015,25 @@ function matchTiebreak() {
 }
 let GEN = 0;
 const cotoBestNow = () => (NET && NET.best) || SETTINGS.cotoBest || 5;
+// (3 dic, solo pruebas) mano de vueltas suelta con marcador al azar para estudiar; no puntúa ni se envía
+function startVueltas() {
+  ordReset();
+  if (NET) netLeave(true);
+  TUTG = null; GEN++; busy = false; coDealView = null; dealView = null; fx = null; coFx = null; coShowLast = false; coHide = new Set(); coPend = 0; coReveal = false;
+  APP.mode = 'coto'; APP.M = null; hasSaved = true; closePanel();
+  G = cotoNewMatch(1); G.practice = true;
+  // marcador al azar como al acabar una primera mano real: 120 puntos de cartas repartidos entre las dos parejas, 10 de últimas para una, y cantes (20 o 40, de 0 a 3); si alguien llega a 101 se vuelve a sacar
+  const rn = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2;
+  let sc;
+  do {
+    const c0 = Math.max(35, Math.min(85, Math.round(60 + rn() * 14)));
+    sc = [c0, 120 - c0]; sc[Math.random() < 0.5 ? 0 : 1] += 10;
+    const nc = [0, 0, 1, 1, 1, 2, 2, 3][Math.floor(Math.random() * 8)];
+    for (let k = 0; k < nc; k++) sc[Math.random() < 0.5 ? 0 : 1] += Math.random() < 0.15 ? 40 : 20;
+  } while (sc[0] > 100 || sc[1] > 100);
+  G.score = sc; G.handNo = 1; cotoNewHand(G);
+  beginCoto();
+}
 function startGame(mode) {
   ordReset();
   if (NET) netLeave(true);
@@ -5042,6 +5063,7 @@ function showPlay() {
     <button class="btn playopt" type="button" data-act="play-cotocau"><b>${lock}CotoCau</b>${dev}<small>${L('Juego completo: Coto, después Cau y desempate', 'Joc complet: Coto, després Cau i desempat')}</small></button>
     <button class="btn playopt" type="button" data-act="play-coto"><b>${lock}Coto</b>${dev}<small>${L(`Al mejor de ${SETTINGS.cotoBest || 5} partidas`, `Al millor de ${SETTINGS.cotoBest || 5} partides`)}</small></button>
     <button class="btn playopt" type="button" data-act="play-cau"><b>Cau</b><small>${L('Partida a 40', 'Partida a 40')}</small></button>
+    ${PRUEBAS ? `<button class="btn playopt" type="button" data-act="play-vueltas"><b>🧪 ${L('Vueltas (práctica)', 'Voltes (pràctica)')}</b><small>${L('Solo Coto: una mano de vueltas con marcador al azar, para estudiar. No puntúa', 'Només Coto: una mà de voltes amb marcador a l\'atzar, per a estudiar. No puntua')}</small></button>` : ''}
     <button class="btn playopt" type="button" data-act="online"><b>Online</b><small>${L('Coto, Cau o CotoCau con amigos, cada uno desde su móvil', 'Coto, Cau o CotoCau amb amics, cadascú des del seu mòbil')}</small></button>
   </div><div class="acts"><button class="btn" type="button" data-act="back">${L('Volver', 'Tornar')}</button></div></div>`);
   $('panel').classList.add('menu'); cover();
