@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-nO2WM9zSeEkAwhbmETupJB7O2XbSp04+sLdlF6HyiiI=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-Rz2xHVKMtw0A9gZJPK66ttB73np6nU3QaVGZd7i9Uec=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -246,6 +246,7 @@ button{font:inherit;color:inherit}
 .pw{display:flex;gap:8px}
 .pw input{flex:1;min-width:0;font:600 16px var(--f-body);color:var(--ink);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
 .pwerr{color:var(--rival);font-weight:700}
+.rkinfo{border:0;background:none;color:var(--gold);font-size:20px;line-height:1;padding:0 4px;margin-left:4px;cursor:pointer;vertical-align:-2px}
 .rkaviso{border:1px solid rgba(227,178,79,.7);background:rgba(227,178,79,.12);border-radius:12px;padding:9px 12px;margin:0 0 10px;font-size:13px;line-height:1.45;text-align:center}.rkaviso .btn{display:block;margin:8px auto 0;padding:6px 16px;font-size:13px}
 .obras{text-align:center}.obras svg{display:block;width:min(80%,260px);height:auto;margin:0 auto 6px}.obras h3{margin:4px 0 6px;color:#e3b24f}.obras p{margin:4px 0}.obras small{opacity:.7}
 .rk{width:100%;border-collapse:collapse;font-size:14px}
@@ -2058,7 +2059,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-04-1';
+const APP_VER = 'cau-2026-12-05-1';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.15';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
@@ -2229,6 +2230,26 @@ function showRankAsk() {
   <p class="desc">${L('Es opcional y está apagado. Solo se envía el resultado de cada partida. Se activa en Ajustes → Perfil, donde también está tu código de recuperación.', 'És opcional i està apagat. Només s’envia el resultat de cada partida. S’activa en Ajusts → Perfil, on també està el teu codi de recuperació.')}</p>
   <div class="acts"><button class="btn" type="button" data-act="rank-no">${L('Ahora no', 'Ara no')}</button><button class="btn primary" type="button" data-act="rank-go">${L('Ir a Ajustes', 'Anar a Ajusts')}</button></div>`); cover();
 }
+// (5 dic) «Cómo funciona la clasificación»: se abre con la ⓘ de la pantalla Clasificación
+function showRankInfo() {
+  panelBack = 'menu';
+  showPanel(`<h2>${L('Cómo funciona la clasificación', 'Com funciona la classificació')}</h2>
+  <h3>${L('Qué es', 'Què és')}</h3>
+  <p>${L('Una clasificación individual, con tu alias. Hay una tabla para el Coto, otra para el Cau y una combinada (la media de las dos). Cada una tiene su versión contra bots y su versión online.', 'Una classificació individual, amb el teu àlies. Hi ha una taula per al Coto, una altra per al Cau i una combinada (la mitjana de les dos). Cada una té la seua versió contra bots i la seua versió en línia.')}</p>
+  <h3>${L('Cómo se puntúa', 'Com es puntua')}</h3>
+  <p>${L('Los puntos van de 0 a 1000 y salen del porcentaje de partidas que ganas. Abandonar una partida pesa el doble que perderla. Solo cuentan tus últimas 50 partidas de cada juego, así que mejorar se nota y un mal comienzo no pesa para siempre.', 'Els punts van de 0 a 1000 i ixen del percentatge de partides que guanyes. Abandonar una partida pesa el doble que perdre-la. Només compten les teues últimes 50 partides de cada joc, així que millorar es nota i un mal començament no pesa per sempre.')}</p>
+  <h3>${L('Qué partidas cuentan', 'Quines partides compten')}</h3>
+  <p>${L('Contra bots, solo las de nivel «muy difícil» (compañero y rivales). Online, solo las mesas que empiezan con 4 personas. Hace falta un mínimo de 10 partidas por juego para salir en la tabla; antes de eso solo te ves tú, con las que te faltan.', 'Contra bots, només les de nivell «molt difícil» (company i rivals). En línia, només les taules que comencen amb 4 persones. Cal un mínim de 10 partides per joc per a eixir en la taula; abans només et veus tu, amb les que et falten.')}</p>
+  <h3>${L('Abandonos y desconexiones', 'Abandonaments i desconnexions')}</h3>
+  <p>${L('Online, salir por el Menú a mitad de partida es un abandono. Si se te va la conexión o cierras la app y vuelves antes de que acabe la partida, no pasa nada; si no vuelves en toda la partida, cuenta como derrota. Contra bots, dejar una partida a medias no es abandono: si empiezas otra o pasan 7 días, la vieja cuenta como derrota.', 'En línia, eixir pel Menú a mitjan partida és un abandonament. Si se te’n va la connexió o tanques l’app i tornes abans que acabe la partida, no passa res; si no tornes en tota la partida, compta com a derrota. Contra bots, deixar una partida a mitges no és abandonament: si comences una altra o passen 7 dies, la vella compta com a derrota.')}</p>
+  <h3>${L('Si dejas de jugar', 'Si deixes de jugar')}</h3>
+  <p>${L('Pasados 7 días sin jugar bajas un poco cada semana, con un tope. Al volver a jugar lo recuperas.', 'Passats 7 dies sense jugar baixes un poc cada setmana, amb un topall. Quan tornes a jugar ho recuperes.')}</p>
+  <h3>${L('Privacidad', 'Privacitat')}</h3>
+  <p>${L('Es opcional y viene apagado. Solo se envía el resultado de cada partida junto con tu alias; nadie ve el código de tu móvil. Se activa en Ajustes → Perfil, donde también está el código para recuperar tu puntuación si cambias de móvil.', 'És opcional i ve apagat. Només s’envia el resultat de cada partida junt amb el teu àlies; ningú no veu el codi del teu mòbil. S’activa en Ajusts → Perfil, on també està el codi per a recuperar la teua puntuació si canvies de mòbil.')}</p>
+  <p class="desc">${L('En «Mis estadísticas» puedes comprobar qué partidas te cuentan.', 'En «Les meues estadístiques» pots comprovar quines partides et compten.')}</p>
+  <div class="acts"><button class="btn primary" type="button" data-act="rk-info-back">${L('Volver', 'Tornar')}</button></div>`); cover();
+  const pn = $('panel'); pn.scrollTop = 0; pn.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; });
+}
 let RK = { modo: 'offline', juego: 'coto', data: null, state: 'idle' };
 async function rkLoad() {
   RK.state = 'loading'; showRank();
@@ -2260,7 +2281,7 @@ function showRank() {
     : L('Solo cuentan mesas que empiezan con 4 personas. Hace falta un mínimo de 10 partidas para salir en la tabla. Abandonar una partida pesa el doble que perderla.', 'Només compten taules que comencen amb 4 persones. Cal un mínim de 10 partides per a eixir en la taula. Abandonar una partida pesa el doble que perdre-la.');
   // 27 nov: recordatorio bien visible arriba (antes era una línea pequeña debajo de la tabla) para quien no tiene activado «Aparecer en la clasificación»
   const aviso = SETTINGS.rank ? '' : `<div class="rkaviso">🔔 <b>${L('Tú no sales en la clasificación.', 'Tu no eixes en la classificació.')}</b> ${L('Para aparecer, activa «Aparecer en la clasificación» en Ajustes → Perfil.', 'Per a aparéixer, activa «Aparéixer en la classificació» en Ajusts → Perfil.')} <button class="btn" type="button" data-act="rank-go">${L('Ir a Ajustes', 'Anar a Ajusts')}</button></div>`;
-  showPanel(`<h2 data-rk>${L('Clasificación', 'Classificació')}</h2>${aviso}${tab('modo', M, RK.modo, 2)}${tab('juego', J, RK.juego, 3)}${body}<p class="desc rknote">${nota}</p>${PRUEBAS ? `<p class="desc" style="font-size:11px;opacity:.7">diag: interruptor ${SETTINGS.rank ? 'sí' : 'NO'} · compañero ${SETTINGS.partner} · rivales ${SETTINGS.rivals} · en curso ${JSON.stringify(rkGet('cau.rkp', null))} · por enviar ${rkGet('cau.rkq', []).length} · último envío ${JSON.stringify(rkGet('cau.rkl', null))}</p>` : ''}
+  showPanel(`<h2 data-rk>${L('Clasificación', 'Classificació')} <button class="rkinfo" type="button" data-act="rk-info" aria-label="${L('Cómo funciona', 'Com funciona')}">ⓘ</button></h2>${aviso}${tab('modo', M, RK.modo, 2)}${tab('juego', J, RK.juego, 3)}${body}<p class="desc rknote">${nota}</p>${PRUEBAS ? `<p class="desc" style="font-size:11px;opacity:.7">diag: interruptor ${SETTINGS.rank ? 'sí' : 'NO'} · compañero ${SETTINGS.partner} · rivales ${SETTINGS.rivals} · en curso ${JSON.stringify(rkGet('cau.rkp', null))} · por enviar ${rkGet('cau.rkq', []).length} · último envío ${JSON.stringify(rkGet('cau.rkl', null))}</p>` : ''}
   <div class="acts"><button class="btn" type="button" data-act="stats">📊 ${L('Mis estadísticas', 'Les meues estadístiques')}</button><button class="btn primary" type="button" data-act="close">${L('Volver', 'Tornar')}</button></div>`); cover();
   const box = $('panel').querySelector('.rkbox'), me = box && box.querySelector('tr.me');
   if (me) box.scrollTop = Math.max(0, me.offsetTop - box.clientHeight / 2);
@@ -4652,6 +4673,8 @@ $('panel').addEventListener('click', e => {
   if (a === 'rk-restore') { const el = $('rkcode'); const ok = el && rkRestoreCode(el.value); if (ok) return showSettings(); const m = $('rkmsg'); if (m) m.textContent = L('Ese código no es válido (8 a 16 letras y números).', 'Eixe codi no és vàlid (8 a 16 lletres i números).'); return; }
   if (a === 'rank') { rkLoad(); return; }
   if (a === 'stats' || a === 'st-load') { stLoad(); return; }
+  if (a === 'rk-info') { showRankInfo(); return; }
+  if (a === 'rk-info-back') { showRank(); return; }
   if (a === 'rk-tab') { RK[b.dataset.k] = b.dataset.v; showRank(); return; }
   if (a === 'rank-go') { SETTINGS.rankAsked = true; SETTINGS.setTab = 'perfil'; saveSettings(); return showSettings(); }
   if (a === 'rank-no') { SETTINGS.rankAsked = true; saveSettings(); return showMenu(); }
