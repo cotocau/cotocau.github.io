@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9/YIcIzEUOA+xQOufGl9YgG4b/L750vc7L0gT5fZeB8=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-a7Ux1UqbNOfc6S/AR5Vj6sJE7Ds6TMdRPsvzkykiA9k=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07170e">
 <meta name="description" content="CotoCau: el Coto y el Cau, los juegos de cartas de las filaes de Alcoy. Juega con tu compañera contra dos rivales.">
@@ -1895,6 +1895,7 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
   const vd = c => {
     if (!CO_EXP.voidW || arr || lead || c.s === G.trump || !G.stock.length || c.s === G.trick[0].c.s) return 0;
     const w = coTrickWinner(G, G.trick); if (coBeats(c, w.c, G.trump)) return 0;
+    if (G.vueltas && CPTS[c.r] > 0 && team(w.p) !== t && G.score[1 - t] >= 90) return 0;   // (6 dic) de vueltas, con los rivales cerca de salirse, irse de palos no regala puntos
     const mate = (p + 2) % 4, mateSuit = (G.disc && G.disc[mate][c.s] > 0) || (G.voids[mate] || []).includes(c.s);
     const k = G.hands[p].filter(x => x.s === c.s).length;
     const voidsNow = [0, 1, 2, 3].filter(s => s !== G.trump && !G.hands[p].some(x => x.s === s)).length;
@@ -2058,9 +2059,9 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-05-2';
+const APP_VER = 'cau-2026-12-07-1';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
-const APP_REL = '1.2.4.16';
+const APP_REL = '1.2.4.17';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
 // sus partidas llevan «-pruebas» en la versión y su online usa salas aparte (canales cc-p…), para no mezclarse con la oficial.
 const PRUEBAS = false;
