@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-E33bohn5kYgjL/TPoJZwzmOxH+ZuMvrI9+/F8RIaqgk=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-21n0VOuu/3MArYIbSyg+BI61YO84WwLXnx7HFkWPzwg=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -2060,7 +2060,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-10-1';
+const APP_VER = 'cau-2026-12-16-1';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.18';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
@@ -3287,7 +3287,7 @@ function netGuestEv(e) {
     if (e.k === 'draw') await coFly(stockC(), seatC(e.p), e.pinta || e.p === 0 ? card(e.id, 46) : '<span class="back"></span>', 240, { deal: true });
     else if (e.k === 'deal') { const src = e.from === 0 ? $('hand') : ($('seat' + e.from).querySelector('.av') || $('seat' + e.from)); const tb = bcr($('table'));
       await coFly(coCenter(src), e.p === 'T' ? [tb.left + tb.width / 2, tb.top + tb.height / 2] : seatC(e.p), '<span class="back"></span>'.repeat(e.n || 1), dealMs(), { fixed: true, deal: true }); }
-    else if (e.k === 'swap') { const pc = $('copinta') ? coCenter($('copinta')) : coCenter($('table')); await coFly(seatC(e.p), pc, card(e.seven, 50), 420); await coFly(pc, seatC(e.p), card(e.pinta, 50), 420); }
+    else if (e.k === 'swap') { const pc = $('copinta') ? coCenter($('copinta')) : coCenter($('table')); await coFly(seatC(e.p), pc, card(e.seven, CO_SW.cw), CO_SW.ms); await sleep(180); await coFly(pc, seatC(e.p), card(e.pinta, CO_SW.cw), CO_SW.ms); }
     else if (e.k === 'callout') callout(e.txt, e.sub, false);
     else if (e.k === 'voz') vozPlay(e.v, e.n);
     else if (e.k === 'sfx') { if (SFX_NET[e.s]) sfx(SFX_NET[e.s], 0, e.s === 'rec' ? 0.9 : 1); }
@@ -3887,7 +3887,7 @@ function netView(g) {
     phase: G.phase, partidaNo: G.partidaNo, handNo: G.handNo, vueltas: G.vueltas, need: G.need, bestOf: G.bestOf, over: G.over, endMid: G.endMid,
     wins: tm(G.wins), score: tm(G.score), won: tm(G.won), pts: tm(G.pts), cantes: tm(G.cantes), ultimas: tm(G.ultimas), handSummary: tm(G.handSummary),
     canSing: tt(G.canSing), partidaWinner: tt(G.partidaWinner), winner: tt(G.winner),
-    dealer: rot(G.dealer), turn: rot(G.turn), leader: rot(G.leader), trickNo: G.trickNo, swapped: G.swapped, sung: G.sung.slice(), trump: G.trump, pinta: G.pinta, marks: tm(coMarks(G)),
+    dealer: rot(G.dealer), turn: rot(G.turn), leader: rot(G.leader), trickNo: G.trickNo, swapped: G.swapped, sung: G.sung.slice(), trump: G.trump, pinta: coPintaShown(), marks: tm(coMarks(G)),
     trick: G.trick.map(x => ({ p: rot(x.p), c: x.c })), lastTrick: G.lastTrick ? { ...G.lastTrick, cards: G.lastTrick.cards.map(x => ({ p: rot(x.p), c: x.c })), winner: rot(G.lastTrick.winner) } : null,
     lastTrickT: tm((G.lastTrickT || [null, null]).map(x => x ? { ...x, cards: x.cards.map(y => ({ p: rot(y.p), c: y.c })), winner: rot(x.winner) } : null)),
     stock: G.stock.map((c, k) => k === G.stock.length - 1 ? c : { id: -100 - k, r: 0, s: 0 }), hands, names, dealOrder: G.dealOrders ? G.dealOrders[g] : null, cantePass: (G.remotePass || {})[g] ?? null, away: !!NET.seats[g].away,
@@ -4743,6 +4743,8 @@ const APP = { mode: 'cau', M: null };           // mode: 'cau' | 'coto' | 'cotoc
 const isCoto = () => APP.mode === 'coto' || (APP.mode === 'cotocau' && APP.M && APP.M.cur === 'coto');
 let coPend = 0;   // cartas del montón que aún no han volado a las manos
 let coFx = null, coShowLast = false, coDealView = null, coHide = new Set(), coReveal = false;
+let coPintaOv = null;   // 16 dic: la pinta que se sigue viendo en la mesa mientras vuela el cambio del 7 (solo vale en la misma partida: gen = GEN)
+const coPintaShown = () => coPintaOv && coPintaOv.gen === GEN ? coPintaOv.c : G.pinta;
 const coScoreTxt = s => s <= 50 ? [s, s === 1 ? L('mala', 'roïn') : L('malas', 'roïns')] : [s - 50, s - 50 === 1 ? L('buena', 'bona') : L('buenas', 'bones')];
 const CO_POS = [[50, 77], [84, 50], [50, 23], [16, 50]];
 
@@ -4785,7 +4787,7 @@ function coRenderTable() {
   if (coDealView ? coDealView.stock : G.stock.length + coPend) {
     const n = coDealView ? 16 : G.stock.length + coPend;
     const th = Math.max(0, n - 2) * 1.1;   // grosor: el montón adelgaza a medida que se roba
-    h += `<div class="co-stock" id="costock"><div class="co-pinta" id="copinta">${cardHTML(G.pinta)}</div>${n > 1 ? `${th ? `<span class="co-edge" style="top:calc(var(--cw)*1.5 - ${th}px);height:${th}px"></span>` : ''}<span class="back big" style="top:-${th}px"></span><span class="co-count" style="margin-top:-${th}px">${n}</span>` : ''}</div>`;
+    h += `<div class="co-stock" id="costock"><div class="co-pinta" id="copinta">${cardHTML(coPintaShown())}</div>${n > 1 ? `${th ? `<span class="co-edge" style="top:calc(var(--cw)*1.5 - ${th}px);height:${th}px"></span>` : ''}<span class="back big" style="top:-${th}px"></span><span class="co-count" style="margin-top:-${th}px">${n}</span>` : ''}</div>`;
   } else if (!coDealView) h += `<div class="co-trump">${L('Pintan', 'Pinten')} <b>${SUITN[G.trump]}</b></div>`;
   const trick = coShowLast && G.lastTrick ? G.lastTrick.cards : G.trick;
   const win = coShowLast && G.lastTrick ? G.lastTrick.winner : null;
@@ -4877,14 +4879,31 @@ async function coAnimDraw() {
   render();
 }
 // cambiar el 7: el 7 va al centro y la pinta va a la mano de quien lo cambia
+const CO_SW = { cw: 58, ms: 520 };   // tamaño y duración del vuelo del cambio (16 dic: más despacio y más grande para que se vea)
 async function coAnimSwap(p) {
   const seven = G.hands[p].find(c => c.s === G.trump && c.r === C_SIETE), pinta = G.pinta;
   const from = coCenter(coSeatTarget(p)), pc = $('copinta') ? coCenter($('copinta')) : coCenter($('table'));
   netEv({ k: 'swap', p, seven: seven.id, pinta: pinta.id });
-  await coFly(from, pc, `<div style="--cw:50px">${cardHTML(seven)}</div>`, 420);
-  coSwap(G, p); coHide.add(pinta.id); render();
-  await coFly(pc, from, `<div style="--cw:50px">${cardHTML(pinta)}</div>`, 420);
-  coHide.delete(pinta.id); render();
+  try {
+    coHide.add(seven.id); render();   // el 7 sale de la mano y va volando a la pinta
+    await coFly(from, pc, `<div style="--cw:${CO_SW.cw}px">${cardHTML(seven)}</div>`, CO_SW.ms);
+    coSwap(G, p); coHide.add(pinta.id); coHide.delete(seven.id); render();
+    await sleep(180);
+    await coFly(pc, from, `<div style="--cw:${CO_SW.cw}px">${cardHTML(pinta)}</div>`, CO_SW.ms);
+  } finally { coHide.delete(seven.id); coHide.delete(pinta.id); render(); }
+}
+// cambio automático (gana la última baza con montón quien tiene el 7): el motor ya lo ha hecho, aquí se enseña:
+// el 7 vuela de la mano a la pinta y la pinta vuela a la mano (antes salía directamente en la mano)
+async function coAnimAutoSwap(a) {
+  const seven = G.pinta, old = a.old;
+  const from = coCenter(coSeatTarget(a.p)), pc = $('copinta') ? coCenter($('copinta')) : coCenter($('table'));
+  netEv({ k: 'swap', p: a.p, seven: seven.id, pinta: old.id });
+  try {
+    await coFly(from, pc, `<div style="--cw:${CO_SW.cw}px">${cardHTML(seven)}</div>`, CO_SW.ms);
+    coPintaOv = null; render();   // la pinta de la mesa pasa a ser el 7
+    await sleep(180);
+    await coFly(pc, from, `<div style="--cw:${CO_SW.cw}px">${cardHTML(old)}</div>`, CO_SW.ms);
+  } finally { coPintaOv = null; coHide.delete(old.id); render(); }
 }
 async function coDoPlay(p, id) {
   const c = G.hands[p].find(x => x.id === id), k = G.trickNo;
@@ -4893,6 +4912,7 @@ async function coDoPlay(p, id) {
   const r = coPlay(G, p, id);
   // lo que se roba ya está en las manos del motor: se esconde hasta que llegue volando
   if (r.done && G.lastDraw && G.lastDraw.length) { G.lastDraw.forEach(d => coHide.add(d.id)); coPend = G.lastDraw.length; }
+  if (r.done && G.autoSwap) { coHide.add(G.autoSwap.old.id); coPintaOv = { c: G.autoSwap.old, gen: GEN }; }   // el cambio automático se enseña volando (coAnimAutoSwap)
   narr = `<b>${NAMES[p]}</b> ${p === 0 ? L('juegas', 'jugues') : L('juega', 'juga')} ${cardName(c)}.`;
   sfxTap();
   if (!r.done) { render(); await sleep(520); if (TUTG && !TUTG.cau && p !== 0 && k < 3 && G.turn !== 0) await tutPause(tutCotoCard(k, p, c)); coFx = null; return; }
@@ -4905,9 +4925,9 @@ async function coDoPlay(p, id) {
   pileHold = [0, 0];
   coShowLast = false; coFx = null; sfxNet('rec');   // se lleva la baza
   if (G.phase !== 'play' && G.hands.some(h => h.length)) {   // se han salido a mitad de mano: se destapan las cartas
-    coHide = new Set(); coPend = 0; G.lastDraw = []; coReveal = true; render(); await coDrain(); await sleep(2600); coReveal = false; render(); return;
+    coHide = new Set(); coPintaOv = null; coPend = 0; G.lastDraw = []; coReveal = true; render(); await coDrain(); await sleep(2600); coReveal = false; render(); return;
   }
-  if (G.autoSwap) { await coDrain(); G.autoSwap = null; }
+  if (G.autoSwap) { await coAnimAutoSwap(G.autoSwap); await coDrain(); G.autoSwap = null; }
   await coAnimDraw();
   await coDrain();
   if (TUTG && !TUTG.cau) await tutPause(tutCotoDrawn(k));
