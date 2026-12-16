@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-lEqTKAyjYjU3czWV+60JH45Ob/P3MtIZ7Fj9RbCiOSU=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-3rqu0Qd6RnuVrDnMN/hf24U3yLIygEc8KZPo6sWACBk=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -1512,7 +1512,7 @@ function coDeterminize0(G, p) {
   return null;
 }
 function coRolloutValue(d, t) { return (d.pts[t] + d.cantes[t]) - (d.pts[1 - t] + d.cantes[1 - t]); }
-const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0 };
+const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0, holdLast: 1 };
 // Muy difícil. El metajuego cambia según el momento:
 // · mano normal, con montón: se guardan los triunfos para el arrastre y nunca se sale de triunfo;
 // · arrastre: se puede salir de triunfo para quitar los de los rivales;
@@ -1743,6 +1743,19 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
     if (team(w.p) !== t) {
       const loses = c => !coBeats(c, w.c, G.trump);
       if (legal.some(c => loses(c) && CPTS[c.r] <= 2)) { const f = legal.filter(c => !(loses(c) && CPTS[c.r] >= 4)); if (f.length) legal = f; }
+      if (legal.length === 1) return legal[0].id;
+    }
+  }
+  // (16 dic) primera mano, con montón y siendo el último: si la baza no tiene puntos y la lleva un rival, no gastar una carta con puntos para ganarla;
+  // se suelta una carta sin puntos que no la gana y se sigue jugando el último en la baza siguiente, viendo todo (como en la mesa). Se gana igualmente si
+  // yo puedo cantar (rey y sota del mismo palo) o cambiar el 7, porque solo se canta o se cambia tras ganar la baza. Aún no hay señas: no se sabe si el compañero puede cantar
+  if (!lead && !arr && !G.vueltas && G.stock.length && G.trick.length === 3 && CO_EXP.holdLast) {
+    const w = coTrickWinner(G, G.trick);
+    if (team(w.p) !== t && G.trick.every(x => CPTS[x.c.r] === 0)) {
+      const h = G.hands[p];
+      const canSing = [0, 1, 2, 3].some(s => !G.sung.includes(s) && h.some(c => c.s === s && c.r === C_REY) && h.some(c => c.s === s && c.r === C_SOTA));
+      const canSwap = !G.swapped && C_CAMBIABLE.includes(G.pinta.r) && h.some(c => c.s === G.trump && c.r === C_SIETE);
+      if (!canSing && !canSwap) { const f = legal.filter(c => !coBeats(c, w.c, G.trump) && CPTS[c.r] === 0); if (f.length) legal = f; }
       if (legal.length === 1) return legal[0].id;
     }
   }
@@ -2060,7 +2073,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-16-2';
+const APP_VER = 'cau-2026-12-16-3';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.19';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
