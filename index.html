@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-atJNAaxyeXAMLq9Tt4G8JV4cF3rDrj8nkMk1lyrjI0o=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5xEytLgzzmqjHMtzGjeLwAotubJHsHwBTsQcTplQYr4=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07170e">
 <meta name="description" content="CotoCau: el Coto y el Cau, los juegos de cartas de las filaes de Alcoy. Juega con tu compañera contra dos rivales.">
@@ -1511,7 +1511,7 @@ function coDeterminize0(G, p) {
   return null;
 }
 function coRolloutValue(d, t) { return (d.pts[t] + d.cantes[t]) - (d.pts[1 - t] + d.cantes[1 - t]); }
-const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0 };
+const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0, holdLast: 1, keepKing: 1, domLead: 85 };
 // Muy difícil. El metajuego cambia según el momento:
 // · mano normal, con montón: se guardan los triunfos para el arrastre y nunca se sale de triunfo;
 // · arrastre: se puede salir de triunfo para quitar los de los rivales;
@@ -1745,6 +1745,19 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
       if (legal.length === 1) return legal[0].id;
     }
   }
+  // (16 dic) primera mano, con montón y siendo el último: si la baza no tiene puntos y la lleva un rival, no gastar una carta con puntos para ganarla;
+  // se suelta una carta sin puntos que no la gana y se sigue jugando el último en la baza siguiente, viendo todo (como en la mesa). Se gana igualmente si
+  // yo puedo cantar (rey y sota del mismo palo) o cambiar el 7, porque solo se canta o se cambia tras ganar la baza. Aún no hay señas: no se sabe si el compañero puede cantar
+  if (!lead && !arr && !G.vueltas && G.stock.length && G.trick.length === 3 && CO_EXP.holdLast) {
+    const w = coTrickWinner(G, G.trick);
+    if (team(w.p) !== t && G.trick.every(x => CPTS[x.c.r] === 0)) {
+      const h = G.hands[p];
+      const canSing = [0, 1, 2, 3].some(s => !G.sung.includes(s) && h.some(c => c.s === s && c.r === C_REY) && h.some(c => c.s === s && c.r === C_SOTA));
+      const canSwap = !G.swapped && C_CAMBIABLE.includes(G.pinta.r) && h.some(c => c.s === G.trump && c.r === C_SIETE);
+      if (!canSing && !canSwap) { const f = legal.filter(c => !coBeats(c, w.c, G.trump) && CPTS[c.r] === 0); if (f.length) legal = f; }
+      if (legal.length === 1) return legal[0].id;
+    }
+  }
   // (3 dic) en vueltas, con la baza de los rivales y ellos a punto de salirse (90 o más contando lo que ya hay en la mesa): no regalarles ni 2-3 puntos si tengo una carta de 0 puntos que tampoco gana
   if (!lead && !arr && G.vueltas && CO_EXP.denyOut) {
     const w = coTrickWinner(G, G.trick);
@@ -1775,7 +1788,7 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
       const ws = legal.filter(c => coBeats(c, w.c, G.trump));
       if (ws.length) {
         const fuerza = c => CSTR[c.r] + (c.s === G.trump ? 10 : 0);
-        return ws.reduce((a, c) => fuerza(c) > fuerza(a) ? c : a).id;
+        return coKeepKing(G, p, legal, ws.reduce((a, c) => fuerza(c) > fuerza(a) ? c : a).id);
       }
     }
   }
@@ -1924,6 +1937,25 @@ function coBotExpert(G, p, N = CO_EXP.N || 40) {
     return team(w.p) !== t && coBeats(c, w.c, G.trump) ? CO_EXP.cover : 0;
   };
   let best = null, bv = -1e9; for (const c of legal) { const v = tot[c.id] / n - pen(c) + dsc(c) + vd(c) + mk(c) + seco(c) + cov(c) + Math.random() * 1e-3; if (v > bv) { bv = v; best = c.id; } }
+  return coKeepKing(G, p, legal, best);
+}
+// (17 dic) vueltas: no gastar el rey de triunfo si es pieza de unas 40 que dan la partida y otro triunfo gana la baza igual de seguro (ningún triunfo intermedio puede quedar en manos de los rivales que juegan después)
+function coKeepKing(G, p, legal, best) {
+  if (!CO_EXP.keepKing || !G.vueltas || !G.trick.length || !G.stock.length || coArrastre(G)) return best;
+  const T = G.trump, t = team(p), b = coCard(best), h = G.hands[p];
+  if (b.s !== T || b.r !== C_REY || G.sung.includes(T)) return best;
+  const hasSota = h.some(c => c.s === T && c.r === C_SOTA), hasSiete = h.some(c => c.s === T && c.r === C_SIETE);
+  const viaSwap = !hasSota && !G.swapped && G.pinta.r === C_SOTA && hasSiete;
+  if (!hasSota && !viaSwap) return best;
+  const w = coTrickWinner(G, G.trick), mesa = G.trick.reduce((a, x) => a + CPTS[x.c.r], 0);
+  const known = new Set(G.played); h.forEach(c => known.add(c.id)); G.trick.forEach(x => known.add(x.c.id)); known.add(G.pinta.id);
+  const alts = legal.filter(c => c.s === T && c.r !== C_REY && c.r !== C_SOTA && !(viaSwap && c.r === C_SIETE) && coBeats(c, w.c, T)).sort((a, c) => CSTR[a.r] - CSTR[c.r]);
+  for (const a of alts) {
+    const pts = G.score[t] + mesa + CPTS[a.r];
+    if (pts >= 101 || pts + 40 < 101) continue;
+    if (G.trick.length < 3) { let ok = true; for (let r = 0; r < 10; r++) if (!known.has(T * 10 + r) && CSTR[r] > CSTR[a.r] && CSTR[r] < CSTR[C_REY]) ok = false; if (!ok) continue; }
+    return a.id;
+  }
   return best;
 }
 // En la mano de vueltas: carta que gana la baza seguro y con la que se llega a 101
@@ -1981,6 +2013,18 @@ function coKingLead(G, p, id) {
   const up = []; for (let r = 0; r < 10; r++) if (CSTR[r] > CSTR[top.r] && !gone.has(G.trump * 10 + r)) up.push(r);
   return up.length === 0 || (up.length === 1 && up[0] === 0) ? top.id : id;   // nadie lo mata, o solo el as
 }
+// (17 dic) vueltas, saliendo con montón: si el bot manda en los triunfos (su triunfo más alto no lo mata nadie y quedan a lo sumo 2 triunfos en manos ajenas) y los rivales están cerca de salirse,
+// no sale con una carta con puntos que un triunfo pueda matar: sale con su triunfo más alto (da igual gastarlo, llega al arrastre mandando)
+function coDomLead(G, p, id) {
+  if (!CO_EXP.domLead || !G.vueltas || G.trick.length || coArrastre(G)) return id;
+  const t = team(p); if (G.score[1 - t] < CO_EXP.domLead) return id;
+  const c = coCard(id); if (c.s === G.trump || CPTS[c.r] === 0) return id;
+  const tr = G.hands[p].filter(x => x.s === G.trump); if (tr.length < 3) return id;
+  const top = tr.reduce((a, x) => CSTR[x.r] > CSTR[a.r] ? x : a);
+  const out = coUnseen(G, p).filter(x => x.s === G.trump);
+  if (out.length > 2 || out.some(x => coBeats(x, top, G.trump))) return id;
+  return top.id;
+}
 // entre cartas equivalentes del mismo palo (sin ninguna por salir entre ellas), si gano la baza seguro echo la que más puntos vale
 function coEquivPoints(G, p, id) {
   if (G.trick.length !== 3) return id;
@@ -1996,7 +2040,7 @@ function coBotChoose(G, p, lvl) {
   if (lvl === 'experto' || lvl === 'dificil') { const x = coSureExit(G, p); if (x != null) return x; }   // salirse ya si es seguro
   if (lvl === 'facil') return coBotEasy(G, p);
   if (lvl === 'dificil') return coBotBest(G, p);
-  if (lvl === 'experto') return coEquivPoints(G, p, coKingLead(G, p, coBehindLead(G, p, coBotExpert(G, p))));
+  if (lvl === 'experto') return coEquivPoints(G, p, coDomLead(G, p, coKingLead(G, p, coBehindLead(G, p, coBotExpert(G, p)))));
   return coBotNormal(G, p);
 }
 // Los bots cantan siempre que pueden, salvo en la mano de vueltas si cantar no les sirve para salirse
@@ -2059,9 +2103,9 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-16-2';
+const APP_VER = 'cau-2026-12-17-3';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
-const APP_REL = '1.2.4.19';
+const APP_REL = '1.2.4.20';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
 // sus partidas llevan «-pruebas» en la versión y su online usa salas aparte (canales cc-p…), para no mezclarse con la oficial.
 const PRUEBAS = false;
