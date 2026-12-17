@@ -2,7 +2,7 @@
 <html lang="es" data-color="verde">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-wWoS8ORmqg/SdetAqF7V0hsLGoa3b4SBKHh8y7ziu5U=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-8Zb+jAGoC+tYZ71kwpSTVyl4fw0ZeHmcDWFoi4mmEXg=' 'sha256-wVAjkh/ZIeVGi7DXiJK2s7torXB4naG2HCOjOZYcp84=' 'sha256-TJtgwZVCgRjMPHo/MpdSY8Y5m3S2RCSUilc4wgvvXBY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://fzctetcrmrtxwzisxsig.supabase.co wss://fzctetcrmrtxwzisxsig.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>(()=>{try{const P='pr.',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};}catch(e){}})();</script>
 <meta name="theme-color" content="#07170e">
@@ -1512,7 +1512,7 @@ function coDeterminize0(G, p) {
   return null;
 }
 function coRolloutValue(d, t) { return (d.pts[t] + d.cantes[t]) - (d.pts[1 - t] + d.cantes[1 - t]); }
-const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0, holdLast: 1, keepKing: 1 };
+const CO_EXP = { behindLead: 40, closeLead: 82, denyOut: 90, kingLead: 90, knownOver: 1, stopOut: 1, trumpPen: 5, briscaPen: 0, leadPen: 12, noLead: true, minTrumpPts: 10, solve: 7, protect: true, deepLast: 8, discW: 1, voidW: 3, signals: false, markW: 6, noGift: true, N: 80, refine: 12, refineN: 400, refineMs: 250, safe3: true, safe3T: true, secoW: 4, swapV: true, swapTop: false, swapLast: false, swapNow: false, loadTol: 1, winW: 60, vueltasScale: 0, cover: 0, holdLast: 1, keepKing: 1, domLead: 85 };
 // Muy difícil. El metajuego cambia según el momento:
 // · mano normal, con montón: se guardan los triunfos para el arrastre y nunca se sale de triunfo;
 // · arrastre: se puede salir de triunfo para quitar los de los rivales;
@@ -2014,6 +2014,18 @@ function coKingLead(G, p, id) {
   const up = []; for (let r = 0; r < 10; r++) if (CSTR[r] > CSTR[top.r] && !gone.has(G.trump * 10 + r)) up.push(r);
   return up.length === 0 || (up.length === 1 && up[0] === 0) ? top.id : id;   // nadie lo mata, o solo el as
 }
+// (17 dic) vueltas, saliendo con montón: si el bot manda en los triunfos (su triunfo más alto no lo mata nadie y quedan a lo sumo 2 triunfos en manos ajenas) y los rivales están cerca de salirse,
+// no sale con una carta con puntos que un triunfo pueda matar: sale con su triunfo más alto (da igual gastarlo, llega al arrastre mandando)
+function coDomLead(G, p, id) {
+  if (!CO_EXP.domLead || !G.vueltas || G.trick.length || coArrastre(G)) return id;
+  const t = team(p); if (G.score[1 - t] < CO_EXP.domLead) return id;
+  const c = coCard(id); if (c.s === G.trump || CPTS[c.r] === 0) return id;
+  const tr = G.hands[p].filter(x => x.s === G.trump); if (tr.length < 3) return id;
+  const top = tr.reduce((a, x) => CSTR[x.r] > CSTR[a.r] ? x : a);
+  const out = coUnseen(G, p).filter(x => x.s === G.trump);
+  if (out.length > 2 || out.some(x => coBeats(x, top, G.trump))) return id;
+  return top.id;
+}
 // entre cartas equivalentes del mismo palo (sin ninguna por salir entre ellas), si gano la baza seguro echo la que más puntos vale
 function coEquivPoints(G, p, id) {
   if (G.trick.length !== 3) return id;
@@ -2029,7 +2041,7 @@ function coBotChoose(G, p, lvl) {
   if (lvl === 'experto' || lvl === 'dificil') { const x = coSureExit(G, p); if (x != null) return x; }   // salirse ya si es seguro
   if (lvl === 'facil') return coBotEasy(G, p);
   if (lvl === 'dificil') return coBotBest(G, p);
-  if (lvl === 'experto') return coEquivPoints(G, p, coKingLead(G, p, coBehindLead(G, p, coBotExpert(G, p))));
+  if (lvl === 'experto') return coEquivPoints(G, p, coDomLead(G, p, coKingLead(G, p, coBehindLead(G, p, coBotExpert(G, p)))));
   return coBotNormal(G, p);
 }
 // Los bots cantan siempre que pueden, salvo en la mano de vueltas si cantar no les sirve para salirse
@@ -2092,7 +2104,7 @@ let S = null, busy = false, fx = null, nextConfirm = false, narr = '';
 const SPEEDS = [['lento', 1.6], ['normal', 1], ['rápido', 0.55]];
 let speedIx = SETTINGS.speed >= 0 && SETTINGS.speed < 3 ? SETTINGS.speed : 1;
 /* ---------- compartir partidas (Supabase: la clave pública solo permite insertar) ---------- */
-const APP_VER = 'cau-2026-12-17-1';
+const APP_VER = 'cau-2026-12-17-2';
 // Número que se ve en el menú de la oficial: la versión de la app de Android (1.2.4) y detrás un contador que sube con cada publicación en la oficial (1.2.4.1, 1.2.4.2…). Al subir la app de Android, se cambia el principio y el contador vuelve a 1.
 const APP_REL = '1.2.4.19';
 // Versión de pruebas (cotocau.github.io/pruebas/): build_pwa.py --pruebas pone esto a true. Solo ahí está «ver todas las cartas»,
